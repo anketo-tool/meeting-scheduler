@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>会議スロット予約ツール</title>
+<style>
+body { font-family: sans-serif; margin: 40px; }
+.slot { border: 1px solid #ccc; padding: 10px; margin-bottom: 10px; }
+.slot h3 { margin: 0; }
+button { padding: 6px 12px; }
+</style>
+</head>
+<body>
+
+<h1>会議スロット予約ツール</h1>
+<p>希望するスロットを選んでください。</p>
+
+<div id="slots"></div>
+<button onclick="downloadCSV()">予約一覧をCSVでダウンロード</button>
+
+<script>
+const slots = [];
+for (let i = 1; i <= 20; i++) {
+    slots.push({
+        id: i,
+        time: `スロット${i}`,
+        reserved: localStorage.getItem("slot_" + i) || ""
+    });
+}
+
+function renderSlots() {
+    const container = document.getElementById("slots");
+    container.innerHTML = "";
+
+    slots.forEach(slot => {
+        const div = document.createElement("div");
+        div.className = "slot";
+
+        div.innerHTML = `
+            <h3>${slot.time}</h3>
+            <p>${slot.reserved ? "予約済み：" + slot.reserved : "空き"}</p>
+            ${slot.reserved ? "" : `<button onclick="reserve(${slot.id})">予約する</button>`}
+        `;
+        container.appendChild(div);
+    });
+}
+
+function reserve(id) {
+    const name = prompt("グループ名を入力してください");
+    if (!name) return;
+
+    localStorage.setItem("slot_" + id, name);
+    slots[id - 1].reserved = name;
+
+    renderSlots();
+}
+
+function downloadCSV() {
+    let csv = "slot_id,group_name\n";
+    slots.forEach(s => {
+        if (s.reserved) csv += `${s.id},${s.reserved}\n`;
+    });
+
+    const blob = new Blob([csv], { type: "text/csv" });
+    const url = URL.createObjectURL(blob);
+
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "reservations.csv";
+    a.click();
+}
+
+renderSlots();
+</script>
+
+</body>
+</html>
